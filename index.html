@@ -8,15 +8,16 @@
 <meta name="theme-color" content="#d32f2f">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <style>
-:root{--bg:#f6f6f7;--fg:#1c1c1e;--card:#fff;--bd:#e2e2e6;--mut:#6b6b73;--red:#d32f2f;--ok:#2e7d32;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121214;--fg:#f2f2f5;--card:#1e1e22;--bd:#34343a;--mut:#a0a0aa}}
-:root[data-theme="dark"]{--bg:#121214;--fg:#f2f2f5;--card:#1e1e22;--bd:#34343a;--mut:#a0a0aa}
+:root{--bg:#f6f6f7;--fg:#1c1c1e;--card:#fff;--bd:#e2e2e6;--mut:#6b6b73;--red:#d32f2f;--ok:#2e7d32;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root{--bg:#121214;--fg:#f2f2f5;--card:#1e1e22;--bd:#34343a;--mut:#a0a0aa}}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;display:flex;flex-direction:column}
 header{background:var(--red);color:#fff;padding:12px 16px;font-weight:700;font-size:20px}
-main{flex:1;overflow-y:auto;padding:14px}
+main{flex:1;overflow-y:auto;padding:14px;padding-bottom:90px}
 nav{display:flex;background:var(--card);border-top:1px solid var(--bd)}
 nav button{flex:1;border:0;background:none;color:var(--mut);padding:8px 2px;font:inherit;font-size:12px;cursor:pointer}
 nav button span{display:block;font-size:20px}
@@ -25,21 +26,26 @@ nav button.on{color:var(--red);font-weight:700}
 h2{margin:0 0 10px;font-size:18px}
 label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
 input,select,textarea{width:100%;padding:10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--fg);font:inherit}
-.btn{display:inline-block;background:var(--red);color:#fff;border:0;border-radius:10px;padding:11px 16px;font:inherit;font-weight:700;cursor:pointer;text-decoration:none;text-align:center}
+.btn{display:inline-block;background:var(--red);color:#fff;border:0;border-radius:10px;padding:10px 14px;font:inherit;font-weight:700;cursor:pointer;text-decoration:none;text-align:center;white-space:nowrap}
 .btn.sec{background:var(--card);color:var(--fg);border:1px solid var(--bd)}
+.btn.sm{padding:7px 10px;font-size:13px}
 .btn.full{display:block;width:100%;margin-top:12px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{border:1px solid var(--bd);background:var(--card);color:var(--fg);border-radius:20px;padding:7px 12px;font:inherit;cursor:pointer}
+.chip{border:1px solid var(--bd);background:var(--card);color:var(--fg);border-radius:20px;padding:7px 12px;font:inherit;font-size:14px;cursor:pointer}
 .chip.on{background:var(--red);color:#fff;border-color:var(--red)}
 .row{display:flex;align-items:center;gap:10px}
-.row .g{flex:1}
+.row .g{flex:1;min-width:0}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
 .mut{color:var(--mut);font-size:13px}
-#sos{position:fixed;inset-inline-start:14px;bottom:calc(76px + env(safe-area-inset-bottom,0px));background:var(--red);color:#fff;border:0;border-radius:30px;padding:14px 20px;font-size:17px;font-weight:800;box-shadow:0 4px 14px rgba(0,0,0,.35);cursor:pointer;z-index:5}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;z-index:10}
+#map{height:55vh;min-height:300px;border-radius:12px;border:1px solid var(--bd);margin:8px 0}
+.pin{font-size:22px;line-height:28px;text-align:center;background:#fff;border-radius:50%;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.me{width:18px;height:18px;border-radius:50%;background:#1976d2;border:3px solid #fff;box-shadow:0 0 0 2px #1976d2}
+#sos{position:fixed;inset-inline-start:14px;bottom:calc(76px + env(safe-area-inset-bottom,0px));background:var(--red);color:#fff;border:0;border-radius:30px;padding:14px 20px;font-size:17px;font-weight:800;box-shadow:0 4px 14px rgba(0,0,0,.35);cursor:pointer;z-index:1000}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;z-index:2000}
 .modal.show{display:flex}
 .sheet{background:var(--card);width:100%;border-radius:16px 16px 0 0;padding:16px;max-height:85%;overflow:auto}
 .thumbs img{width:80px;height:80px;object-fit:cover;border-radius:8px;margin:6px 0 0 6px}
-svg text{font-family:inherit}
+.note{background:#fff8e1;color:#5d4300;border-radius:10px;padding:10px;font-size:13px}
 </style>
 </head>
 <body>
@@ -52,61 +58,128 @@ svg text{font-family:inherit}
 <script>
 // ===== إعدادات الدولة (للتوسع الدولي غيّرها) =====
 const COUNTRY={name:'مصر',police:'122',amb:'123',fire:'180',traffic:'128',center:{lat:30.0444,lng:31.2357}};
-const T={fire:['🔥','حريق','#e53935'],acc:['🚗','حادث','#d81b60'],pot:['⚠️','حفرة','#f57c00'],rep:['🚧','إصلاحات','#c9a000'],clo:['⛔','طريق مقفول','#6d4c41'],fog:['🌫️','شبورة','#546e7a']};
-const TOWS=[ // بيانات تجريبية: استبدلها بشركات حقيقية
-{n:'ونش المعادي (تجريبي)',ph:'01000000001',p:25,r:4.6,lat:29.9602,lng:31.2569},
-{n:'ونش مدينة نصر (تجريبي)',ph:'01000000002',p:30,r:4.3,lat:30.0626,lng:31.33},
-{n:'ونش 6 أكتوبر (تجريبي)',ph:'01000000003',p:28,r:4.8,lat:29.9285,lng:30.9188},
-{n:'ونش الجيزة (تجريبي)',ph:'01000000004',p:27,r:4.1,lat:30.0131,lng:31.2089}];
-const INS=['مصر للتأمين','أليانز مصر','GIG مصر','الدلتا للتأمين','المهندس للتأمين','الشرق للتأمين','شركة أخرى'];
 
-let tab='map',me=null,scale=20,rtype='pot',photos=[],tphotos=[];
-let reports=load()||[
-{t:'pot',note:'حفرة عميقة في الحارة اليمنى',lat:30.05,lng:31.24,time:Date.now()},
-{t:'rep',note:'أعمال إصلاح طريق',lat:30.03,lng:31.22,time:Date.now()},
-{t:'acc',note:'حادث تصادم بسيط',lat:30.06,lng:31.27,time:Date.now()}];
+// أنواع البلاغات
+const T={fire:['🔥','حريق','#e53935'],acc:['🚗','حادث','#d81b60'],pot:['⚠️','حفرة','#f57c00'],rep:['🚧','إصلاحات','#c9a000'],clo:['⛔','طريق مقفول','#6d4c41'],fog:['🌫️','شبورة','#546e7a']};
+
+// أماكن حقيقية من OpenStreetMap (بيانات مفتوحة حية)
+const P={
+ hosp:['🏥','مستشفيات','nwr["amenity"="hospital"]','مستشفى'],
+ pol:['👮','أقسام شرطة','nwr["amenity"="police"]','قسم شرطة'],
+ fire:['🚒','مطافي','nwr["amenity"="fire_station"]','مطافي'],
+ pharm:['💊','صيدليات','nwr["amenity"="pharmacy"]','صيدلية'],
+ fuel:['⛽','بنزينات','nwr["amenity"="fuel"]','بنزينة'],
+ ev:['🔌','شحن عربيات كهربا','nwr["amenity"="charging_station"]','محطة شحن'],
+ mech:['🔧','ميكانيكي وكاوتش','nwr["shop"~"^(car_repair|tyres)$"]','ورشة']};
+const OVERPASS=['https://overpass-api.de/api/interpreter','https://maps.mail.ru/osm/tools/overpass/api/interpreter','https://overpass.private.coffee/api/interpreter'];
+
+// شركات التأمين: الأرقام اللي اتأكدنا منها من مواقع الشركات الرسمية بس (نوفمبر 2026)
+const INS=[
+ {n:'أليانز مصر',ph:'19909',web:'https://www.allianz.com.eg/customer-care/reach-us'},
+ {n:'أكسا مصر',ph:'16363',web:'https://www.axa-egypt.com'},
+ {n:'مصر للتأمين',web:'https://www.misrins.com.eg'},
+ {n:'GIG مصر'},{n:'الدلتا للتأمين'},{n:'قناة السويس للتأمين'},{n:'المهندس للتأمين'},{n:'شركة أخرى'}];
+
+let tab='map',me=null,radius=5,cat='hosp',rtype='pot',photos=[],tphotos=[],places={},loading=false,map=null;
+let reports=load()||[];
 
 function load(){try{return JSON.parse(localStorage.getItem('najda_reports'))}catch(e){return null}}
-function save(){try{localStorage.setItem('najda_reports',JSON.stringify(reports))}catch(e){}}
+function save(){try{localStorage.setItem('najda_reports',JSON.stringify(reports.slice(0,200)))}catch(e){}}
 function getPos(){return new Promise(r=>{if(!navigator.geolocation)return r(null);
-navigator.geolocation.getCurrentPosition(p=>{me={lat:p.coords.latitude,lng:p.coords.longitude};r(me)},()=>r(null),{enableHighAccuracy:true,timeout:10000})})}
+ navigator.geolocation.getCurrentPosition(p=>{me={lat:p.coords.latitude,lng:p.coords.longitude};r(me)},()=>r(me),{enableHighAccuracy:true,timeout:10000,maximumAge:60000})})}
 function km(a,b){const R=6371,d=x=>x*Math.PI/180,dl=d(b.lat-a.lat),dn=d(b.lng-a.lng);
-const h=Math.sin(dl/2)**2+Math.cos(d(a.lat))*Math.cos(d(b.lat))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+ const h=Math.sin(dl/2)**2+Math.cos(d(a.lat))*Math.cos(d(b.lat))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
 const gmap=(la,ln)=>`https://maps.google.com/?q=${la},${ln}`;
+const route=(la,ln)=>`https://www.google.com/maps/dir/?api=1&destination=${la},${ln}`;
 const wa=t=>`https://wa.me/?text=${encodeURIComponent(t)}`;
 const $=id=>document.getElementById(id);
-function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+const tel=s=>String(s).replace(/[^+\d]/g,'');
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function openModal(h){$('sheet').innerHTML=h;$('modal').classList.add('show')}
 function closeModal(){$('modal').classList.remove('show')}
+const center=()=>me||COUNTRY.center;
+
+// ===== جلب الأماكن الحقيقية من OpenStreetMap =====
+async function fetchPlaces(k){
+ const c=center(),key=`${k}|${radius}|${c.lat.toFixed(3)},${c.lng.toFixed(3)}`;
+ if(places[key])return places[key];
+ const q=`[out:json][timeout:25];${P[k][2]}(around:${radius*1000},${c.lat},${c.lng});out center tags 80;`;
+ // بنسأل كذا سيرفر في نفس الوقت وناخد أسرع رد
+ const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),25000);
+ try{
+  const j=await Promise.any(OVERPASS.map(url=>fetch(url+'?data='+encodeURIComponent(q),{signal:ctl.signal}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{if(!j.elements)throw 0;return j})));
+  ctl.abort();clearTimeout(timer);
+   const l=j.elements.map(e=>{const t=e.tags||{},la=e.lat??e.center?.lat,ln=e.lon??e.center?.lon;if(la==null)return null;
+    const ph=(t.phone||t['contact:phone']||t['phone:mobile']||'').split(';')[0].trim();
+    return {k,name:t['name:ar']||t.name||t['name:en']||P[k][3],ph,lat:la,lng:ln,addr:[t['addr:street'],t['addr:city']].filter(Boolean).join('، '),d:km(c,{lat:la,lng:ln})}}).filter(Boolean).sort((a,b)=>a.d-b.d);
+   places[key]=l;return l
+ }catch(e){clearTimeout(timer);throw new Error('net')}
+}
+function placeCard(p){
+ return `<div class="card row"><span style="font-size:26px">${P[p.k][0]}</span><div class="g"><b>${esc(p.name)}</b>
+ <div class="mut">${p.d.toFixed(1)} كم${p.addr?' • '+esc(p.addr):''}${p.ph?' • '+esc(p.ph):''}</div></div>
+ <div class="acts">${p.ph?`<a class="btn sm" href="tel:${tel(p.ph)}">📞 اتصل</a>`:''}<a class="btn sec sm" href="${route(p.lat,p.lng)}" target="_blank" rel="noopener">🧭 الطريق</a></div></div>`}
 
 // ===== التنقل =====
-const TABS=[['map','🗺️','الخريطة'],['road','🚧','بلاغ طريق'],['tow','🚚','ونش'],['ins','🛡️','تأمين']];
+const TABS=[['map','🗺️','الخريطة'],['near','📍','قريب مني'],['road','🚧','بلاغ طريق'],['tow','🚚','عطل عربية'],['ins','🛡️','تأمين']];
 function go(t){tab=t;render()}
 function render(){
+ if(map){map.remove();map=null}
  $('nav').innerHTML=TABS.map(x=>`<button class="${tab===x[0]?'on':''}" onclick="go('${x[0]}')"><span>${x[1]}</span>${x[2]}</button>`).join('');
- $('main').innerHTML={map:vMap,road:vRoad,tow:vTow,ins:vIns}[tab]();
+ $('main').innerHTML={map:vMap,near:vNear,road:vRoad,tow:vTow,ins:vIns}[tab]();
+ if(tab==='map')drawMap();
+ if(tab==='near')loadList(cat,'nl');
+ if(tab==='tow')loadList('mech','tl');
 }
+const radiusChips=()=>`<div class="chips">${[2,5,10,25].map(s=>`<button class="chip ${radius===s?'on':''}" onclick="radius=${s};render()">${s} كم</button>`).join('')}</div>`;
+const locBtn=`<button class="btn sec sm" onclick="locate()">📍 موقعي</button>`;
+async function locate(){const p=await getPos();if(!p)alert('فعّل الموقع (GPS) واسمح للتطبيق يستخدمه');render()}
 
-// ===== الخريطة (رادار تخطيطي حول موقعك) =====
+// ===== الخريطة الحقيقية =====
 function vMap(){
- const c=me||COUNTRY.center,R=135;
- const pts=reports.map((r,i)=>{
-  const x=(r.lng-c.lng)*111*Math.cos(c.lat*Math.PI/180)/scale*R,y=-(r.lat-c.lat)*111/scale*R;
-  if(Math.hypot(x,y)>R+8)return '';
-  return `<g onclick="showReport(${i})" style="cursor:pointer"><circle cx="${150+x}" cy="${150+y}" r="13" fill="${T[r.t][2]}"/><text x="${150+x}" y="${155+y}" text-anchor="middle" font-size="14">${T[r.t][0]}</text></g>`}).join('');
- return `<div class="card"><div class="row"><h2 class="g">البلاغات حواليك</h2><button class="btn sec" onclick="locate()">📍 موقعي</button></div>
- <svg viewBox="0 0 300 300" style="width:100%;max-width:420px;display:block;margin:auto">
- <circle cx="150" cy="150" r="135" fill="none" stroke="var(--bd)" stroke-width="2"/><circle cx="150" cy="150" r="90" fill="none" stroke="var(--bd)"/><circle cx="150" cy="150" r="45" fill="none" stroke="var(--bd)"/>
- <line x1="150" y1="15" x2="150" y2="285" stroke="var(--bd)"/><line x1="15" y1="150" x2="285" y2="150" stroke="var(--bd)"/>
- ${pts}<circle cx="150" cy="150" r="8" fill="#1976d2" stroke="#fff" stroke-width="3"/></svg>
- <div class="row" style="margin-top:8px"><span class="mut">نصف القطر:</span>
- <div class="chips">${[2,5,20,50].map(s=>`<button class="chip ${scale===s?'on':''}" onclick="scale=${s};render()">${s} كم</button>`).join('')}</div></div>
- <p class="mut">${me?'النقطة الزرقاء هي موقعك.':'اضغط "موقعي" لتحديد مكانك. الآن المركز القاهرة.'}</p></div>
- <h2>آخر البلاغات</h2>${reports.map((r,i)=>`<div class="card row" onclick="showReport(${i})"><span style="font-size:26px">${T[r.t][0]}</span><div class="g"><b>${T[r.t][1]}</b><div class="mut">${esc(r.note||'بدون تفاصيل')}</div></div><span class="mut">${me?km(me,r).toFixed(1)+' كم':''}</span></div>`).join('')}`;
+ return `<div class="card"><div class="row"><h2 class="g">الخريطة</h2>${locBtn}</div>
+ <div class="chips">${Object.keys(P).map(k=>`<button class="chip ${cat===k?'on':''}" onclick="cat='${k}';render()">${P[k][0]} ${P[k][1]}</button>`).join('')}</div>
+ <div id="map" dir="ltr"></div>
+ <div class="row"><span class="mut">المسافة:</span>${radiusChips()}</div>
+ <p class="mut" id="mstat">${me?'':'اضغط "موقعي" عشان تشوف اللي حواليك. دلوقتي الخريطة على القاهرة.'}</p></div>
+ <h2>بلاغاتي</h2>${reports.length?reports.map((r,i)=>`<div class="card row" onclick="showReport(${i})" style="cursor:pointer"><span style="font-size:26px">${T[r.t][0]}</span><div class="g"><b>${T[r.t][1]}</b><div class="mut">${esc(r.note||'بدون تفاصيل')} • ${new Date(r.time).toLocaleString('ar-EG')}</div></div><span class="mut">${me?km(me,r).toFixed(1)+' كم':''}</span></div>`).join(''):'<p class="mut">لسه مفيش بلاغات. البلاغات اللي تعملها بتتحفظ على موبايلك.</p>'}`;
 }
-async function locate(){const p=await getPos();if(!p)alert('فعّل الموقع (GPS) واسمح للمتصفح باستخدامه');render()}
+const icon=e=>L.divIcon({className:'',html:`<div class="pin">${e}</div>`,iconSize:[28,28],iconAnchor:[14,14]});
+async function drawMap(){
+ if(!window.L){$('mstat').textContent='الخريطة محتاجة إنترنت. لسه تقدر تعمل بلاغ وتستخدم SOS.';return}
+ const c=center(),zoom={2:14,5:13,10:12,25:11}[radius];
+ map=L.map('map').setView([c.lat,c.lng],zoom);
+ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(map);
+ if(me)L.marker([me.lat,me.lng],{icon:L.divIcon({className:'',html:'<div class="me"></div>',iconSize:[18,18]})}).addTo(map).bindPopup('أنت هنا');
+ L.circle([c.lat,c.lng],{radius:radius*1000,color:'#d32f2f',weight:1,fillOpacity:.04}).addTo(map);
+ reports.forEach((r,i)=>L.marker([r.lat,r.lng],{icon:icon(T[r.t][0])}).addTo(map).on('click',()=>showReport(i)));
+ const m=map,st=$('mstat');st.textContent='جاري تحميل '+P[cat][1]+'...';
+ try{const l=await fetchPlaces(cat);if(map!==m)return;
+  l.forEach(p=>L.marker([p.lat,p.lng],{icon:icon(P[p.k][0])}).addTo(m).bindPopup(`<div dir="rtl"><b>${esc(p.name)}</b><br>${p.d.toFixed(1)} كم<br>${p.ph?`<a href="tel:${tel(p.ph)}">📞 ${esc(p.ph)}</a><br>`:''}<a href="${route(p.lat,p.lng)}" target="_blank" rel="noopener">🧭 الطريق</a></div>`));
+  st.textContent=`${l.length} من ${P[cat][1]} في نطاق ${radius} كم${me?'':' من وسط القاهرة'}.`;
+ }catch(e){if(map===m)st.textContent='مقدرتش أحمّل الأماكن دلوقتي. جرّب تاني بعد شوية.'}
+}
 function showReport(i){const r=reports[i];openModal(`<h2>${T[r.t][0]} ${T[r.t][1]}</h2><p>${esc(r.note||'بدون تفاصيل')}</p><p class="mut">${new Date(r.time).toLocaleString('ar-EG')}</p>
-<a class="btn full" href="${gmap(r.lat,r.lng)}" target="_blank" rel="noopener">افتح في خرائط جوجل</a><button class="btn sec full" onclick="closeModal()">إغلاق</button>`)}
+<a class="btn full" href="${gmap(r.lat,r.lng)}" target="_blank" rel="noopener">افتح في خرائط جوجل</a>
+<button class="btn sec full" onclick="delReport(${i})">🗑️ امسح البلاغ</button><button class="btn sec full" onclick="closeModal()">إغلاق</button>`)}
+function delReport(i){reports.splice(i,1);save();closeModal();render()}
+
+// ===== قريب مني =====
+function vNear(){
+ return `<div class="row"><h2 class="g">أقرب أماكن ليك</h2>${locBtn}</div>
+ <div class="chips">${Object.keys(P).map(k=>`<button class="chip ${cat===k?'on':''}" onclick="cat='${k}';render()">${P[k][0]} ${P[k][1]}</button>`).join('')}</div>
+ <div class="row" style="margin:10px 0"><span class="mut">المسافة:</span>${radiusChips()}</div>
+ <div id="nl"><p class="mut">جاري التحميل...</p></div>`;
+}
+async function loadList(k,id){
+ const box=$(id);if(!box)return;
+ if(!me)await getPos();
+ try{const l=await fetchPlaces(k);if(!$(id))return;
+  $(id).innerHTML=(me?'':'<p class="note">مقدرتش أحدد مكانك، فالنتايج من وسط القاهرة. فعّل الـ GPS واضغط "موقعي".</p>')+
+  (l.length?l.slice(0,40).map(placeCard).join(''):`<p class="mut">مفيش نتايج في ${radius} كم. كبّر المسافة.</p>`)+
+  '<p class="mut">البيانات من OpenStreetMap (خريطة مفتوحة بيحدّثها الناس). مش كل الأماكن ليها رقم تليفون مسجّل.</p>';
+ }catch(e){if($(id))$(id).innerHTML='<p class="note">مقدرتش أحمّل البيانات. اتأكد إن النت شغال وجرّب تاني.</p>'}
+}
 
 // ===== بلاغ طريق =====
 function vRoad(){
@@ -115,38 +188,52 @@ function vRoad(){
  <label>تفاصيل (اختياري)</label><textarea id="rnote" rows="3"></textarea>
  <label>صورة (اختياري)</label><input type="file" accept="image/*" capture="environment" onchange="pick(this,'p')">
  <div class="thumbs" id="pth">${photos.map(u=>`<img src="${u}">`).join('')}</div>
- <button class="btn full" onclick="sendRoad()">إرسال البلاغ بموقعي الحالي</button></div>`;
+ <button class="btn full" onclick="sendRoad(false)">حفظ البلاغ على الخريطة</button>
+ <button class="btn sec full" onclick="sendRoad(true)">حفظ وابعته لحد على واتساب</button>
+ <p class="mut">البلاغ بيتحفظ على موبايلك. لو المشكلة خطر دلوقتي، استخدم زرار SOS أو كلّم شرطة المرور ${COUNTRY.traffic}.</p></div>`;
 }
 function pick(el,w){const f=el.files[0];if(!f)return;const u=URL.createObjectURL(f);
  if(w==='p'){photos=[u];$('pth').innerHTML=`<img src="${u}">`}else{tphotos.push(f);$('ith').innerHTML+=`<img src="${u}">`}}
-async function sendRoad(){const p=await getPos();if(!p)return alert('محتاجين موقعك، فعّل الـ GPS');
- reports.unshift({t:rtype,note:$('rnote').value.trim(),lat:p.lat,lng:p.lng,time:Date.now()});save();photos=[];tab='map';render()}
+async function sendRoad(share){const p=await getPos();if(!p)return alert('محتاجين مكانك. فعّل الـ GPS واسمح للتطبيق يستخدمه.');
+ const note=$('rnote').value.trim();
+ reports.unshift({t:rtype,note,lat:p.lat,lng:p.lng,time:Date.now()});save();photos=[];
+ if(share)window.open(wa(`تنبيه طريق - ${T[rtype][1]}${note?'\n'+note:''}\nالمكان: ${gmap(p.lat,p.lng)}\n(من تطبيق نجدة)`),'_blank');
+ tab='map';render()}
 
-// ===== الونش =====
+// ===== عطل عربية / ونش =====
 function vTow(){
- const l=TOWS.map(t=>({...t,d:me?km(me,t):null}));if(me)l.sort((a,b)=>a.d-b.d);
- return `<div class="row"><h2 class="g">استدعاء ونش</h2><button class="btn sec" onclick="getPos().then(render)">📍 رتّب بالأقرب</button></div>
- <p class="mut">${me?'مرتبة من الأقرب للأبعد':'اضغط الزرار لترتيب القائمة حسب موقعك'}</p>
- ${l.map(t=>`<div class="card row"><span style="font-size:28px">🚚</span><div class="g"><b>${t.n}</b><div class="mut">⭐ ${t.r} • ${t.p} جنيه/كم${t.d!=null?' • '+t.d.toFixed(1)+' كم':''}</div></div><a class="btn" href="tel:${t.ph}">اتصل</a></div>`).join('')}
- <p class="mut">الأرقام والأسعار تجريبية لحين الاتفاق مع شركات ونش حقيقية.</p>`;
+ return `<div class="row"><h2 class="g">العربية عطلت؟</h2>${locBtn}</div>
+ <div class="card"><b>1. أمانك الأول</b><div class="mut">شغّل الانتظار، وابعد عن الطريق، وحط المثلث العاكس ورا العربية.</div>
+ <div class="acts" style="margin-top:8px"><a class="btn sm" href="tel:${COUNTRY.traffic}">🚦 شرطة المرور ${COUNTRY.traffic}</a><button class="btn sec sm" onclick="shareLoc()">📤 ابعت مكاني لحد</button></div></div>
+ <div class="card"><b>2. خدمة الطريق من التأمين</b><div class="mut">وثائق تأمين عربيات كتير فيها ونش مجاني. كلّم شركتك الأول.</div>
+ <button class="btn sec sm" style="margin-top:8px" onclick="go('ins')">🛡️ أرقام شركات التأمين</button></div>
+ <h2>3. أقرب ميكانيكي وكاوتش</h2><div class="row" style="margin-bottom:10px"><span class="mut">المسافة:</span>${radiusChips()}</div>
+ <div id="tl"><p class="mut">جاري التحميل...</p></div>`;
 }
+async function shareLoc(){const p=await getPos();if(!p)return alert('فعّل الـ GPS الأول');
+ const t=`أنا محتاج مساعدة، عربيتي عطلت هنا:\n${gmap(p.lat,p.lng)}`;
+ try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e.name==='AbortError')return}
+ window.open(wa(t),'_blank')}
 
 // ===== بلاغ التأمين =====
 function vIns(){
  tphotos=[];
- return `<div class="card"><h2>بلاغ لشركة التأمين</h2>
- <label>شركة التأمين</label><select id="ic">${INS.map(c=>`<option>${c}</option>`).join('')}</select>
+ return `<h2>شركات التأمين</h2>${INS.filter(c=>c.ph||c.web).map(c=>`<div class="card row"><span style="font-size:26px">🛡️</span><div class="g"><b>${c.n}</b><div class="mut">${c.ph?'الخط الساخن '+c.ph:'الرقم مش متأكدين منه، شوف الموقع'}</div></div>
+ <div class="acts">${c.ph?`<a class="btn sm" href="tel:${c.ph}">📞 اتصل</a>`:''}${c.web?`<a class="btn sec sm" href="${c.web}" target="_blank" rel="noopener">🌐 الموقع</a>`:''}</div></div>`).join('')}
+ <p class="mut">شركتك مش موجودة؟ رقم الطوارئ بتاعها مكتوب على كارت أو وثيقة التأمين.</p>
+ <div class="card"><h2>جهّز بلاغ حادث</h2>
+ <label>شركة التأمين</label><select id="ic">${INS.map(c=>`<option>${c.n}</option>`).join('')}</select>
  <label>رقم الوثيقة</label><input id="ip">
- <label>رقم لوحة السيارة</label><input id="il">
+ <label>رقم لوحة العربية</label><input id="il">
  <label>وصف الحادث</label><textarea id="id" rows="3"></textarea>
  <label>صور الحادث</label><input type="file" accept="image/*" capture="environment" onchange="pick(this,'i')">
  <div class="thumbs" id="ith"></div>
  <button class="btn full" onclick="sendIns()">جهّز البلاغ وشاركه</button>
- <p class="mut">يُضاف موقعك والوقت تلقائيًا كدليل، وتختار تطبيق المشاركة (واتساب/إيميل).</p></div>`;
+ <p class="mut">مكانك والوقت بيتضافوا لوحدهم كدليل، وإنت بتختار تبعته فين (واتساب أو إيميل).</p></div>`;
 }
 async function sendIns(){
  const p=await getPos(),d=new Date().toLocaleString('ar-EG'),v=id=>$(id).value.trim()||'-';
- const txt=`بلاغ حادث - ${$('ic').value}\nالتاريخ: ${d}\nرقم الوثيقة: ${v('ip')}\nرقم السيارة: ${v('il')}\nالوصف: ${v('id')}\nالموقع: ${p?gmap(p.lat,p.lng):'غير متاح'}`;
+ const txt=`بلاغ حادث - ${$('ic').value}\nالتاريخ: ${d}\nرقم الوثيقة: ${v('ip')}\nرقم العربية: ${v('il')}\nالوصف: ${v('id')}\nالمكان: ${p?gmap(p.lat,p.lng):'مش متاح'}`;
  try{if(navigator.canShare&&tphotos.length&&navigator.canShare({files:tphotos})){await navigator.share({text:txt,files:tphotos});return}
   if(navigator.share){await navigator.share({text:txt});return}}catch(e){if(e.name==='AbortError')return}
  window.open(wa(txt),'_blank')}
@@ -156,12 +243,13 @@ function openSos(){
  const o=[['🔥','حريق',COUNTRY.fire,'fire'],['🚑','حادث / إسعاف',COUNTRY.amb,'acc'],['👮','شرطة',COUNTRY.police,'acc'],['🚦','شرطة المرور',COUNTRY.traffic,'acc']];
  openModal(`<h2>إيه نوع الطوارئ؟</h2>`+o.map(x=>`<div class="card row" onclick="sos('${x[1]}','${x[2]}','${x[3]}')" style="cursor:pointer"><span style="font-size:28px">${x[0]}</span><div class="g"><b>${x[1]}</b><div class="mut">رقم ${x[2]}</div></div></div>`).join('')+`<button class="btn sec full" onclick="closeModal()">إلغاء</button>`)}
 async function sos(label,num,type){
- openModal(`<h2>جاري تحديد موقعك...</h2>`);
+ openModal(`<h2>🆘 ${label}</h2><a class="btn full" href="tel:${num}">📞 اتصل ${num} دلوقتي</a><p class="mut">جاري تحديد مكانك...</p>`);
  const p=await getPos();
  if(p){reports.unshift({t:type,note:'بلاغ SOS: '+label,lat:p.lat,lng:p.lng,time:Date.now()});save()}
- const msg=`نجدة! حالة طوارئ: ${label}`+(p?`\nموقعي: ${gmap(p.lat,p.lng)}`:'');
- openModal(`<h2>🆘 ${label}</h2><p>${p?`تم تحديد موقعك:<br><span class="mut">${p.lat.toFixed(5)}, ${p.lng.toFixed(5)}</span>`:'مقدرتش أحدد موقعك. فعّل الـ GPS، وتقدر تتصل دلوقتي.'}</p>
- <a class="btn full" href="tel:${num}">📞 اتصل ${num}</a>${p?`<a class="btn sec full" href="${wa(msg)}" target="_blank" rel="noopener">📤 ابعت موقعي على واتساب</a>`:''}
+ const msg=`نجدة! حالة طوارئ: ${label}`+(p?`\nمكاني: ${gmap(p.lat,p.lng)}`:'');
+ openModal(`<h2>🆘 ${label}</h2><a class="btn full" href="tel:${num}">📞 اتصل ${num} دلوقتي</a>
+ <p>${p?`مكانك اتحدد:<br><span class="mut">${p.lat.toFixed(5)}, ${p.lng.toFixed(5)}</span>`:'مقدرتش أحدد مكانك. فعّل الـ GPS، وتقدر تتصل دلوقتي.'}</p>
+ ${p?`<a class="btn sec full" href="${wa(msg)}" target="_blank" rel="noopener">📤 ابعت مكاني على واتساب</a>`:''}
  <button class="btn sec full" onclick="closeModal();render()">إغلاق</button>`)}
 
 render();
