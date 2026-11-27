@@ -1,4 +1,4 @@
-﻿const C='najda-v3',F=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png','./privacy.html'];
+﻿const C='najda-v4',F=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png','./privacy.html'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))));self.clients.claim()});
 // Ù…Ù„ÙØ§Øª Ø§Ù„Ù…ÙˆÙ‚Ø¹ ÙˆÙ…ÙƒØªØ¨Ø© Ø§Ù„Ø®Ø±ÙŠØ·Ø© Ø¨ØªØªØ­ÙØ¸ Ù„Ù„Ø§Ø³ØªØ®Ø¯Ø§Ù… Ù…Ù† ØºÙŠØ± Ù†Øª. Ø¨ÙŠØ§Ù†Ø§Øª Ø§Ù„Ø£Ù…Ø§ÙƒÙ† ÙˆØµÙˆØ± Ø§Ù„Ø®Ø±ÙŠØ·Ø© Ù„Ø£.

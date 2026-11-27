@@ -108,8 +108,22 @@ let reports=load()||[];
 
 function load(){try{return JSON.parse(localStorage.getItem('najda_reports'))}catch(e){return null}}
 function save(){try{localStorage.setItem('najda_reports',JSON.stringify(reports.slice(0,200)))}catch(e){}}
-function getPos(){return new Promise(r=>{if(!navigator.geolocation)return r(null);
- navigator.geolocation.getCurrentPosition(p=>{me={lat:p.coords.latitude,lng:p.coords.longitude};r(me)},()=>r(me),{enableHighAccuracy:true,timeout:10000,maximumAge:60000})})}
+// تحديد المكان: بنجرب GPS الدقيق الأول، ولو اتأخر أو فشل بنجرب الموقع التقريبي (الشبكة/الواي فاي)
+let posErr=null;
+function tryPos(high,ms){return new Promise((ok,no)=>navigator.geolocation.getCurrentPosition(ok,no,{enableHighAccuracy:high,timeout:ms,maximumAge:120000}))}
+async function getPos(){
+ if(!navigator.geolocation){posErr='nosupport';return me}
+ for(const [high,ms] of [[true,12000],[false,20000]]){
+  try{const p=await tryPos(high,ms);me={lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy};posErr=null;return me}
+  catch(e){posErr=e.code===1?'denied':e.code===3?'timeout':'unavailable';if(e.code===1)break}
+ }
+ return me;
+}
+const POS_MSG={
+ denied:'التطبيق مش مسموح له يعرف مكانك.\n\nافتح إعدادات الموبايل ← التطبيقات ← نجدة ← الأذونات ← الموقع ← اختار "السماح أثناء استخدام التطبيق". وكمان اتأكد إن Chrome مسموح له بالموقع.',
+ timeout:'الموبايل اتأخر في تحديد مكانك.\n\nاتأكد إن الموقع (GPS) شغال من الشريط اللي فوق، واطلع جنب شباك أو برّه، وجرّب تاني.',
+ unavailable:'مقدرتش أحدد مكانك.\n\nشغّل الموقع (GPS) من الشريط اللي فوق في الموبايل وجرّب تاني.',
+ nosupport:'الجهاز ده مش بيدعم تحديد المكان.'};
 function km(a,b){const R=6371,d=x=>x*Math.PI/180,dl=d(b.lat-a.lat),dn=d(b.lng-a.lng);
  const h=Math.sin(dl/2)**2+Math.cos(d(a.lat))*Math.cos(d(b.lat))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
 const gmap=(la,ln)=>`https://maps.google.com/?q=${la},${ln}`;
@@ -157,7 +171,11 @@ function render(){
 }
 const radiusChips=()=>`<div class="chips">${[2,5,10,25].map(s=>`<button class="chip ${radius===s?'on':''}" onclick="radius=${s};render()">${s} كم</button>`).join('')}</div>`;
 const locBtn=`<button class="btn sec sm" onclick="locate()">📍 موقعي</button>`;
-async function locate(){const p=await getPos();if(!p)alert('فعّل الموقع (GPS) واسمح للتطبيق يستخدمه');render()}
+async function locate(){
+ const b=event&&event.target;if(b&&b.tagName==='BUTTON'){b.disabled=true;b.textContent='⏳ بحدد مكانك...'}
+ await getPos();
+ if(posErr)alert(POS_MSG[posErr]+(me?'\n\n(هستخدم آخر مكان معروف ليك)':''));
+ render()}
 
 // ===== الخريطة الحقيقية =====
 function vMap(){
