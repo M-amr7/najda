@@ -39,7 +39,7 @@ input,select,textarea{width:100%;padding:10px;border:1px solid var(--bd);border-
 .mut{color:var(--mut);font-size:13px}
 #map{height:55vh;min-height:300px;border-radius:12px;border:1px solid var(--bd);margin:8px 0}
 .pin{font-size:22px;line-height:28px;text-align:center;background:#fff;border-radius:50%;box-shadow:0 1px 4px rgba(0,0,0,.4)}
-.me{width:18px;height:18px;border-radius:50%;background:#1976d2;border:3px solid #fff;box-shadow:0 0 0 2px #1976d2}
+.me{width:22px;height:22px;border-radius:50%;background:#1976d2;border:4px solid #fff;box-shadow:0 0 0 3px #1976d2,0 0 14px 6px rgba(25,118,210,.5)}
 #sos{position:fixed;inset-inline-start:14px;bottom:calc(76px + env(safe-area-inset-bottom,0px));background:var(--red);color:#fff;border:0;border-radius:30px;padding:14px 20px;font-size:17px;font-weight:800;box-shadow:0 4px 14px rgba(0,0,0,.35);cursor:pointer;z-index:1000}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;z-index:2000}
 .modal.show{display:flex}
@@ -109,13 +109,14 @@ let reports=load()||[];
 function load(){try{return JSON.parse(localStorage.getItem('najda_reports'))}catch(e){return null}}
 function save(){try{localStorage.setItem('najda_reports',JSON.stringify(reports.slice(0,200)))}catch(e){}}
 // تحديد المكان: بنجرب GPS الدقيق الأول، ولو اتأخر أو فشل بنجرب الموقع التقريبي (الشبكة/الواي فاي)
-let posErr=null;
+let posErr=null,posRaw='';
+const VERSION='v5';
 function tryPos(high,ms){return new Promise((ok,no)=>navigator.geolocation.getCurrentPosition(ok,no,{enableHighAccuracy:high,timeout:ms,maximumAge:120000}))}
 async function getPos(){
  if(!navigator.geolocation){posErr='nosupport';return me}
  for(const [high,ms] of [[true,12000],[false,20000]]){
   try{const p=await tryPos(high,ms);me={lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy};posErr=null;return me}
-  catch(e){posErr=e.code===1?'denied':e.code===3?'timeout':'unavailable';if(e.code===1)break}
+  catch(e){posErr=e.code===1?'denied':e.code===3?'timeout':'unavailable';posRaw=(e.code||'?')+' '+(e.message||'');if(e.code===1)break}
  }
  return me;
 }
@@ -183,7 +184,8 @@ function vMap(){
  <div class="chips">${Object.keys(P).map(k=>`<button class="chip ${cat===k?'on':''}" onclick="cat='${k}';render()">${P[k][0]} ${P[k][1]}</button>`).join('')}</div>
  <div id="map" dir="ltr"></div>
  <div class="row"><span class="mut">المسافة:</span>${radiusChips()}</div>
- <p class="mut" id="mstat">${me?'':'اضغط "موقعي" عشان تشوف اللي حواليك. دلوقتي الخريطة على القاهرة.'}</p></div>
+ <p class="note" style="background:${me?'#e8f5e9':'#fff8e1'};color:${me?'#1b5e20':'#5d4300'}">${me?`📍 مكانك اتحدد: ${me.lat.toFixed(5)}, ${me.lng.toFixed(5)}${me.acc?` (الدقة حوالي ${Math.round(me.acc)} متر)`:''}. النقطة الزرقا في نص الخريطة.`:posErr?`⚠️ مقدرتش أحدد مكانك (${posErr} / ${esc(posRaw)}). الخريطة على القاهرة.`:'اضغط "📍 موقعي" عشان تشوف مكانك. دلوقتي الخريطة على القاهرة.'}</p>
+ <p class="mut" id="mstat"></p><p class="mut" style="font-size:11px">نسخة ${VERSION}</p></div>
  ${FIREBASE?`<h2>بلاغات الناس (آخر 48 ساعة)</h2>${others().length?others().slice(0,30).map(r=>`<div class="card row"><span style="font-size:26px">${T[r.t][0]}</span><div class="g"><b>${T[r.t][1]}</b><div class="mut">${esc(r.note||'بدون تفاصيل')} • ${new Date(r.time).toLocaleString('ar-EG')}</div></div><span class="mut">${me?km(me,r).toFixed(1)+' كم':''}</span></div>`).join(''):'<p class="mut">مفيش بلاغات من حد تاني قريب دلوقتي.</p>'}`:''}
  <h2>بلاغاتي</h2>${reports.length?reports.map((r,i)=>`<div class="card row" onclick="showReport(${i})" style="cursor:pointer"><span style="font-size:26px">${T[r.t][0]}</span><div class="g"><b>${T[r.t][1]}</b><div class="mut">${esc(r.note||'بدون تفاصيل')} • ${new Date(r.time).toLocaleString('ar-EG')}</div></div><span class="mut">${me?km(me,r).toFixed(1)+' كم':''}</span></div>`).join(''):'<p class="mut">لسه مفيش بلاغات. البلاغات اللي تعملها بتتحفظ على موبايلك.</p>'}`;
 }
