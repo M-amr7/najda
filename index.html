@@ -80,6 +80,28 @@ const INS=[
  {n:'مصر للتأمين',web:'https://www.misrins.com.eg'},
  {n:'GIG مصر'},{n:'الدلتا للتأمين'},{n:'قناة السويس للتأمين'},{n:'المهندس للتأمين'},{n:'شركة أخرى'}];
 
+// ===== بلاغات مشتركة بين كل المستخدمين (Firebase) =====
+// لما تعمل مشروع Firebase حط الإعدادات هنا بدل null. لو فاضية، البلاغات بتفضل على الموبايل بس.
+const FIREBASE=null;
+const FBV='https://www.gstatic.com/firebasejs/12.6.0/';
+let cloud=null,shared=[];
+async function cloudInit(){
+ if(!FIREBASE||cloud)return cloud;
+ try{
+  const [{initializeApp},A,F]=await Promise.all([import(FBV+'firebase-app.js'),import(FBV+'firebase-auth.js'),import(FBV+'firebase-firestore.js')]);
+  const app=initializeApp(FIREBASE),auth=A.getAuth(app);await A.signInAnonymously(auth);
+  cloud={F,db:F.getFirestore(app),uid:auth.currentUser.uid};
+ }catch(e){console.warn('cloud',e);cloud=null}
+ return cloud;
+}
+async function cloudAdd(r){const c=await cloudInit();if(!c)return;
+ try{await c.F.addDoc(c.F.collection(c.db,'reports'),{t:r.t,note:r.note.slice(0,300),lat:r.lat,lng:r.lng,time:c.F.serverTimestamp(),uid:c.uid})}catch(e){console.warn('cloudAdd',e)}}
+async function cloudLoad(){const c=await cloudInit();if(!c)return;
+ try{const F=c.F,q=F.query(F.collection(c.db,'reports'),F.where('time','>',F.Timestamp.fromMillis(Date.now()-48*3600e3)),F.orderBy('time','desc'),F.limit(300));
+  shared=(await F.getDocs(q)).docs.map(d=>{const x=d.data();return {t:x.t,note:x.note,lat:x.lat,lng:x.lng,time:x.time?x.time.toMillis():Date.now(),mine:x.uid===c.uid}}).filter(x=>T[x.t]);
+  if(tab==='map')render();
+ }catch(e){console.warn('cloudLoad',e)}}
+
 let tab='map',me=null,radius=5,cat='hosp',rtype='pot',photos=[],tphotos=[],places={},loading=false,map=null;
 let reports=load()||[];
 
@@ -98,6 +120,7 @@ function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;',
 function openModal(h){$('sheet').innerHTML=h;$('modal').classList.add('show')}
 function closeModal(){$('modal').classList.remove('show')}
 const center=()=>me||COUNTRY.center;
+const others=()=>{const c=center();return shared.filter(r=>!r.mine&&km(c,r)<=Math.max(radius,25)).sort((a,b)=>b.time-a.time)};
 
 // ===== جلب الأماكن الحقيقية من OpenStreetMap =====
 async function fetchPlaces(k){
@@ -142,6 +165,7 @@ function vMap(){
  <div id="map" dir="ltr"></div>
  <div class="row"><span class="mut">المسافة:</span>${radiusChips()}</div>
  <p class="mut" id="mstat">${me?'':'اضغط "موقعي" عشان تشوف اللي حواليك. دلوقتي الخريطة على القاهرة.'}</p></div>
+ ${FIREBASE?`<h2>بلاغات الناس (آخر 48 ساعة)</h2>${others().length?others().slice(0,30).map(r=>`<div class="card row"><span style="font-size:26px">${T[r.t][0]}</span><div class="g"><b>${T[r.t][1]}</b><div class="mut">${esc(r.note||'بدون تفاصيل')} • ${new Date(r.time).toLocaleString('ar-EG')}</div></div><span class="mut">${me?km(me,r).toFixed(1)+' كم':''}</span></div>`).join(''):'<p class="mut">مفيش بلاغات من حد تاني قريب دلوقتي.</p>'}`:''}
  <h2>بلاغاتي</h2>${reports.length?reports.map((r,i)=>`<div class="card row" onclick="showReport(${i})" style="cursor:pointer"><span style="font-size:26px">${T[r.t][0]}</span><div class="g"><b>${T[r.t][1]}</b><div class="mut">${esc(r.note||'بدون تفاصيل')} • ${new Date(r.time).toLocaleString('ar-EG')}</div></div><span class="mut">${me?km(me,r).toFixed(1)+' كم':''}</span></div>`).join(''):'<p class="mut">لسه مفيش بلاغات. البلاغات اللي تعملها بتتحفظ على موبايلك.</p>'}`;
 }
 const icon=e=>L.divIcon({className:'',html:`<div class="pin">${e}</div>`,iconSize:[28,28],iconAnchor:[14,14]});
@@ -153,6 +177,7 @@ async function drawMap(){
  if(me)L.marker([me.lat,me.lng],{icon:L.divIcon({className:'',html:'<div class="me"></div>',iconSize:[18,18]})}).addTo(map).bindPopup('أنت هنا');
  L.circle([c.lat,c.lng],{radius:radius*1000,color:'#d32f2f',weight:1,fillOpacity:.04}).addTo(map);
  reports.forEach((r,i)=>L.marker([r.lat,r.lng],{icon:icon(T[r.t][0])}).addTo(map).on('click',()=>showReport(i)));
+ others().forEach(r=>L.marker([r.lat,r.lng],{icon:icon(T[r.t][0])}).addTo(map).bindPopup(`<div dir="rtl"><b>${T[r.t][1]}</b><br>${esc(r.note||'')}<br><span style="color:#888">${new Date(r.time).toLocaleString('ar-EG')}</span></div>`));
  const m=map,st=$('mstat');st.textContent='جاري تحميل '+P[cat][1]+'...';
  try{const l=await fetchPlaces(cat);if(map!==m)return;
   l.forEach(p=>L.marker([p.lat,p.lng],{icon:icon(P[p.k][0])}).addTo(m).bindPopup(`<div dir="rtl"><b>${esc(p.name)}</b><br>${p.d.toFixed(1)} كم<br>${p.ph?`<a href="tel:${tel(p.ph)}">📞 ${esc(p.ph)}</a><br>`:''}<a href="${route(p.lat,p.lng)}" target="_blank" rel="noopener">🧭 الطريق</a></div>`));
@@ -196,7 +221,7 @@ function pick(el,w){const f=el.files[0];if(!f)return;const u=URL.createObjectURL
  if(w==='p'){photos=[u];$('pth').innerHTML=`<img src="${u}">`}else{tphotos.push(f);$('ith').innerHTML+=`<img src="${u}">`}}
 async function sendRoad(share){const p=await getPos();if(!p)return alert('محتاجين مكانك. فعّل الـ GPS واسمح للتطبيق يستخدمه.');
  const note=$('rnote').value.trim();
- reports.unshift({t:rtype,note,lat:p.lat,lng:p.lng,time:Date.now()});save();photos=[];
+ const rep={t:rtype,note,lat:p.lat,lng:p.lng,time:Date.now()};reports.unshift(rep);save();photos=[];cloudAdd(rep);
  if(share)window.open(wa(`تنبيه طريق - ${T[rtype][1]}${note?'\n'+note:''}\nالمكان: ${gmap(p.lat,p.lng)}\n(من تطبيق نجدة)`),'_blank');
  tab='map';render()}
 
@@ -253,6 +278,7 @@ async function sos(label,num,type){
  <button class="btn sec full" onclick="closeModal();render()">إغلاق</button>`)}
 
 render();
+cloudLoad();
 try{if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js")}catch(e){}
 </script>
 </body>
