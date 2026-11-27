@@ -81,18 +81,19 @@ const INS=[
  {n:'GIG مصر'},{n:'الدلتا للتأمين'},{n:'قناة السويس للتأمين'},{n:'المهندس للتأمين'},{n:'شركة أخرى'}];
 
 // ===== بلاغات مشتركة بين كل المستخدمين (Firebase) =====
-// لما تعمل مشروع Firebase حط الإعدادات هنا بدل null. لو فاضية، البلاغات بتفضل على الموبايل بس.
-const FIREBASE=null;
+// إعدادات مشروع Firebase (najda-39017). القيم دي عامة بطبيعتها، والحماية في قواعد الأمان firestore.rules.
+const FIREBASE={apiKey:"AIzaSyBe2NiQJvkjcT60A_okhB6JneVF3M39Tdw",authDomain:"najda-39017.firebaseapp.com",projectId:"najda-39017",storageBucket:"najda-39017.firebasestorage.app",messagingSenderId:"490028624179",appId:"1:490028624179:web:8e658f4e2e905ee19bb646"};
 const FBV='https://www.gstatic.com/firebasejs/12.6.0/';
-let cloud=null,shared=[];
-async function cloudInit(){
- if(!FIREBASE||cloud)return cloud;
- try{
+let cloudP=null,shared=[];
+function cloudInit(){
+ if(!FIREBASE)return Promise.resolve(null);
+ // مرة واحدة بس، حتى لو اتطلبت من مكانين في نفس الوقت
+ if(!cloudP)cloudP=(async()=>{
   const [{initializeApp},A,F]=await Promise.all([import(FBV+'firebase-app.js'),import(FBV+'firebase-auth.js'),import(FBV+'firebase-firestore.js')]);
   const app=initializeApp(FIREBASE),auth=A.getAuth(app);await A.signInAnonymously(auth);
-  cloud={F,db:F.getFirestore(app),uid:auth.currentUser.uid};
- }catch(e){console.warn('cloud',e);cloud=null}
- return cloud;
+  return {F,db:F.getFirestore(app),uid:auth.currentUser.uid};
+ })().catch(e=>{console.warn('cloud',e);cloudP=null;return null});
+ return cloudP;
 }
 async function cloudAdd(r){const c=await cloudInit();if(!c)return;
  try{await c.F.addDoc(c.F.collection(c.db,'reports'),{t:r.t,note:r.note.slice(0,300),lat:r.lat,lng:r.lng,time:c.F.serverTimestamp(),uid:c.uid})}catch(e){console.warn('cloudAdd',e)}}
